@@ -261,22 +261,12 @@ body {
 .stat-card .stat-label { font-size: 12px; color: var(--text-light); margin-top: 4px; }
 
 /* ===== Points ===== */
-.points-display {
-  position: fixed; top: 16px; right: 16px;
-  background: var(--card);
-  box-shadow: var(--shadow);
-  border-radius: 100px;
-  padding: 8px 16px;
-  font-weight: 700;
-  font-size: 16px;
-  z-index: 50;
-}
+
 </style>
 </head>
 <body>
 
-<!-- ===== Points Display ===== -->
-<div class="points-display" id="pointsDisplay">⭐ 0</div>
+
 
 <!-- ===== Main Content ===== -->
 <div id="content"></div>
@@ -349,7 +339,7 @@ async function renderDashboard() {
   state.kids = await API.get('/api/kids');
   state.child = kid;
 
-  document.getElementById('pointsDisplay').innerHTML = `⭐ ${kid.points}`;
+  // points removed per user request
 
   document.getElementById('content').innerHTML = `
     <div class="page-header">
@@ -435,7 +425,7 @@ async function renderList(type) {
   };
   const cfg = apiMap[type];
 
-  document.getElementById('pointsDisplay').innerHTML = `⭐ ${state.child?.points || 0}`;
+  // points display removed per user request
 
   const items = await API.get(cfg.url);
   state.items = items;
