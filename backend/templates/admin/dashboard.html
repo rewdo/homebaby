@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>宝贝家庭 · 管理端</title>
+<link rel="manifest" href="/static/manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root {
+  --green: #4CAF50; --green-light: #E8F5E9; --green-dark: #2E7D32;
+  --red: #E53935; --red-light: #FFEBEE; --red-dark: #C62828;
+  --orange: #FF9800; --orange-light: #FFF3E0; --orange-dark: #E65100;
+  --purple: #9C27B0; --purple-light: #F3E5F5; --purple-dark: #6A1B9A;
+  --bg: #FFFBFA;
+  --card: #FFFFFF;
+  --text: #3E2723;
+  --text-light: #8D6E63;
+  --radius: 16px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 80px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ===== Nav Bar ===== */
+.nav-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--card);
+  display: flex;
+  box-shadow: 0 -2px 20px rgba(0,0,0,0.08);
+  z-index: 100;
+  border-radius: 20px 20px 0 0;
+  padding: 8px 0 env(safe-area-inset-bottom, 8px);
+}
+.nav-item {
+  flex: 1;
+  text-align: center;
+  padding: 6px 0;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-light);
+  user-select: none;
+}
+.nav-item.active { color: var(--purple); }
+.nav-item .nav-icon { font-size: 22px; display: block; }
+.nav-item .nav-label { font-size: 11px; margin-top: 2px; }
+
+/* ===== Tab Content ===== */
+.tab-content { display: none; padding: 16px; }
+.tab-content.active { display: block; }
+
+/* ===== Page Header ===== */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0 16px;
+}
+.page-header h2 { font-size: 22px; font-weight: 700; }
+.btn-add {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--purple);
+  color: #fff;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(156,39,176,0.3);
+}
+
+/* ===== Items ===== */
+.item-row {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  user-select: none;
+}
+.item-row:active { transform: scale(0.98); }
+.item-row .index { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.item-row .info { flex: 1; min-width: 0; }
+.item-row .title { font-size: 16px; font-weight: 600; }
+.item-row .sub { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+.item-row .actions { display: flex; gap: 4px; flex-shrink: 0; }
+.item-row .btn-sm {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.item-row .btn-toggle {
+  border: 2px solid #e0e0e0;
+  background: transparent;
+}
+.item-row .btn-toggle.done {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.item-row .btn-delete {
+  background: transparent;
+  color: #e0e0e0;
+}
+.item-row .btn-edit {
+  background: transparent;
+  color: #999;
+}
+.color-good .index { background: var(--green); }
+.color-bad .index { background: var(--red); }
+.color-todo .index { background: var(--orange); }
+.color-wish .index { background: var(--purple); }
+
+/* ===== Modal ===== */
+.modal-overlay {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  justify-content: center;
+  align-items: flex-end;
+}
+.modal-overlay.show { display: flex; }
+.modal-content {
+  background: var(--card);
+  border-radius: 20px 20px 0 0;
+  padding: 24px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal-content h3 { font-size: 20px; margin-bottom: 16px; }
+.modal-content label { display: block; font-size: 14px; color: var(--text-light); margin: 12px 0 4px; }
+.modal-content input, .modal-content select, .modal-content textarea {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #f0f0f0;
+  border-radius: 12px;
+  font-size: 16px;
+  outline: none;
+  transition: border 0.2s;
+  background: #fafafa;
+}
+.modal-content input:focus, .modal-content select:focus, .modal-content textarea:focus {
+  border-color: var(--purple);
+  background: #fff;
+}
+.modal-content textarea { resize: vertical; min-height: 60px; }
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+.modal-actions button {
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.modal-actions .btn-cancel { background: #f5f5f5; color: #666; }
+.modal-actions .btn-save { background: var(--purple); color: #fff; }
+.modal-actions .btn-danger { background: var(--red); color: #fff; }
+
+/* ===== AI Generate Section ===== */
+.ai-panel { margin-top: 16px; }
+.ai-panel .ai-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 100px;
+  border: 2px dashed var(--purple);
+  color: var(--purple);
+  font-size: 14px;
+  cursor: pointer;
+  background: var(--purple-light);
+}
+.ai-results {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.ai-results img {
+  width: 100%;
+  border-radius: 12px;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: border 0.2s;
+}
+.ai-results img.selected { border-color: var(--purple); }
+
+/* ===== Empty State ===== */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+.empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 16px; }
+
+/* ===== Child Selector ===== */
+.child-selector {
+  display: flex;
+  gap: 8px;
+  padding: 12px 0;
+  overflow-x: auto;
+}
+.child-tag {
+  padding: 8px 20px;
+  border-radius: 100px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  user-select: none;
+  border: 2px solid transparent;
+}
+.child-tag.active { border-color: var(--purple); background: var(--purple-light); color: var(--purple); }
+
+/* ===== History Section ===== */
+.history-section { margin-top: 16px; }
+.history-date { font-size: 14px; color: var(--text-light); font-weight: 600; margin: 16px 0 8px; }
+.history-item { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #f5f5f5; }
+.history-points { font-weight: 600; }
+.history-points.positive { color: var(--green); }
+.history-points.negative { color: var(--red); }
+
+/* ===== Stats Card ===== */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.stat-card .stat-value { font-size: 28px; font-weight: 800; }
+.stat-card .stat-label { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+
+/* ===== Points ===== */
+.points-display {
+  position: fixed; top: 16px; right: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  border-radius: 100px;
+  padding: 8px 16px;
+  font-weight: 700;
+  font-size: 16px;
+  z-index: 50;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Points Display ===== -->
+<div class="points-display" id="pointsDisplay">⭐ 0</div>
+
+<!-- ===== Main Content ===== -->
+<div id="content"></div>
+
+<!-- ===== Nav Bar ===== -->
+<div class="nav-bar" id="navBar">
+  <div class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">首页</span>
+  </div>
+  <div class="nav-item" data-tab="habits" onclick="switchTab('habits')">
+    <span class="nav-icon">🌟</span>
+    <span class="nav-label">好习惯</span>
+  </div>
+  <div class="nav-item" data-tab="badhabits" onclick="switchTab('badhabits')">
+    <span class="nav-icon">💪</span>
+    <span class="nav-label">坏习惯</span>
+  </div>
+  <div class="nav-item" data-tab="todos" onclick="switchTab('todos')">
+    <span class="nav-icon">📋</span>
+    <span class="nav-label">待办</span>
+  </div>
+  <div class="nav-item" data-tab="wishes" onclick="switchTab('wishes')">
+    <span class="nav-icon">💜</span>
+    <span class="nav-label">愿望</span>
+  </div>
+</div>
+
+<!-- ===== Modal ===== -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-content" id="modalContent"></div>
+</div>
+
+<script>
+// ===== State =====
+let state = { child: null, kids: [], currentKidId: 1, activeTab: 'dashboard', items: [], editId: null };
+
+// ===== API Helpers =====
+const API = {
+  async get(url) { const r=await fetch(url); return r.json(); },
+  async post(url, data) { const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); return r.json(); },
+  async put(url, data) { const r=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); return r.json(); },
+  async del(url) { const r=await fetch(url,{method:'DELETE'}); return r.json(); },
+};
+
+// ===== Tab Switching =====
+function switchTab(tab) {
+  state.activeTab = tab;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.tab===tab));
+  renderCurrentTab();
+}
+
+function renderCurrentTab() {
+  const map = {
+    dashboard: renderDashboard,
+    habits: ()=>renderList('good'),
+    badhabits: ()=>renderList('bad'),
+    todos: ()=>renderList('todo'),
+    wishes: ()=>renderList('wish'),
+  };
+  (map[state.activeTab] || (()=>{}))();
+}
+
+// ===== Dashboard =====
+async function renderDashboard() {
+  const kid = await API.get(`/api/kids/${state.currentKidId}`);
+  const points = await API.get(`/api/kids/${state.currentKidId}/points`);
+  const history = await API.get(`/api/kids/${state.currentKidId}/history?days=7`);
+
+  state.kids = await API.get('/api/kids');
+  state.child = kid;
+
+  document.getElementById('pointsDisplay').innerHTML = `⭐ ${kid.points}`;
+
+  document.getElementById('content').innerHTML = `
+    <div class="page-header">
+      <h2>🏠 首页</h2>
+    </div>
+
+    <div class="child-selector" id="childSelector">
+      ${state.kids.map(k => `<div class="child-tag ${k.id===state.currentKidId?'active':''}" onclick="switchChild(${k.id})">👧 ${k.name}</div>`).join('')}
+      <div class="child-tag" onclick="showAddKidModal()">＋ 添加孩子</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value" style="color:var(--green)">${history.summary.good_habits_done}</div><div class="stat-label">好习惯完成</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:var(--orange)">${history.summary.todos_done}</div><div class="stat-label">待办完成</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:var(--purple)">${history.summary.total_days}</div><div class="stat-label">活跃天数</div></div>
+      <div class="stat-card"><div class="stat-value">+${history.summary.total_points}</div><div class="stat-label">本周积分</div></div>
+    </div>
+
+    <div class="page-header"><h3>📝 今日操作</h3></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="item-row color-good" onclick="switchTab('habits')"><div class="index">✓</div><div class="info"><div class="title">管理好习惯</div></div></div>
+      <div class="item-row color-bad" onclick="switchTab('badhabits')"><div class="index">✗</div><div class="info"><div class="title">管理坏习惯</div></div></div>
+      <div class="item-row color-todo" onclick="switchTab('todos')"><div class="index">✓</div><div class="info"><div class="title">管理待办</div></div></div>
+      <div class="item-row color-wish" onclick="switchTab('wishes')"><div class="index">✓</div><div class="info"><div class="title">管理愿望</div></div></div>
+    </div>
+
+    <div class="page-header" style="margin-top:16px"><h3>📊 本周记录</h3></div>
+    <div class="history-section">
+      ${Object.entries(history.logs).slice(0,7).map(([date, logs]) => `
+        <div class="history-date">${date}</div>
+        ${logs.slice(0,5).map(l => `
+          <div class="history-item">
+            <span>${l.type==='good'?'🌟':l.type==='todo'?'📋':'🎯'} ${l.action}</span>
+            <span class="history-points ${l.points>=0?'positive':'negative'}">${l.points>=0?'+':''}${l.points}</span>
+          </div>
+        `).join('')}
+      `).join('')}
+      ${Object.keys(history.logs).length === 0 ? '<div class="empty-state"><div class="empty-icon">📝</div><p>本周还没有记录</p></div>' : ''}
+    </div>
+  `;
+}
+
+// ===== Switch Child =====
+function switchChild(id) {
+  state.currentKidId = id;
+  renderCurrentTab();
+}
+
+// ===== Add Kid Modal =====
+function showAddKidModal() {
+  openModal(`
+    <h3>添加孩子</h3>
+    <label>昵称</label>
+    <input id="kidName" placeholder="输入孩子昵称" />
+    <label>性别</label>
+    <select id="kidGender"><option value="girl">女孩</option><option value="boy">男孩</option><option value="other">保密</option></select>
+    <label>生日（选填）</label>
+    <input id="kidBirthday" type="date" />
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn-save" onclick="saveKid()">添加</button>
+    </div>
+  `);
+}
+
+async function saveKid() {
+  await API.post('/api/kids', {
+    name: document.getElementById('kidName').value,
+    gender: document.getElementById('kidGender').value,
+    birthday: document.getElementById('kidBirthday').value || null,
+  });
+  closeModal();
+  renderDashboard();
+}
+
+// ===== Generic List Renderer =====
+async function renderList(type) {
+  const apiMap = {
+    good: { url: `/api/habits/good?child_id=${state.currentKidId}`, color: 'good', title: '🌟 好习惯', emptyIcon: '🌟', emptyText: '添加第一个好习惯' },
+    bad: { url: `/api/habits/bad?child_id=${state.currentKidId}&include_conquered=true`, color: 'bad', title: '💪 坏习惯', emptyIcon: '💪', emptyText: '添加第一个坏习惯' },
+    todo: { url: `/api/todos?child_id=${state.currentKidId}`, color: 'todo', title: '📋 待办事项', emptyIcon: '📋', emptyText: '添加第一个待办' },
+    wish: { url: `/api/wishes?child_id=${state.currentKidId}`, color: 'wish', title: '💜 我的愿望', emptyIcon: '💜', emptyText: '添加第一个愿望' },
+  };
+  const cfg = apiMap[type];
+
+  document.getElementById('pointsDisplay').innerHTML = `⭐ ${state.child?.points || 0}`;
+
+  const items = await API.get(cfg.url);
+  state.items = items;
+
+  document.getElementById('content').innerHTML = `
+    <div class="page-header">
+      <h2>${cfg.title}</h2>
+      <button class="btn-add" onclick="showAddModal('${type}')">＋</button>
+    </div>
+    <div id="itemList">
+      ${items.length === 0 ? `<div class="empty-state"><div class="empty-icon">${cfg.emptyIcon}</div><p>${cfg.emptyText}</p></div>` : ''}
+      ${items.map((item, i) => renderItem(type, item, i)).join('')}
+    </div>
+  `;
+}
+
+function renderItem(type, item, i) {
+  const colorMap = { good: 'good', bad: 'bad', todo: 'todo', wish: 'wish' };
+  const color = colorMap[type];
+  let statusIcon = '';
+  let subText = '';
+
+  if (type === 'good') {
+    statusIcon = item.completed_today ? '✅' : '⬜';
+    subText = item.total_days > 0 ? `🔥 ${item.total_days}天 · 连续${item.streak_days}天` : '今日未完成';
+  } else if (type === 'bad') {
+    statusIcon = item.is_conquered ? '✅ 已改正' : (item.occurred_today ? '⚠️ 今天出现' : `✅ ${item.clean_days}天未出现`);
+    subText = item.is_conquered ? `最长${item.max_clean_days}天未出现` : '';
+  } else if (type === 'todo') {
+    const statusMap = { pending: '⏳ 未开始', in_progress: '▶️ 进行中', completed: '✅ 已完成' };
+    statusIcon = statusMap[item.status] || '';
+    subText = item.deadline_label ? `⏰ ${item.deadline_label}` : '';
+  } else if (type === 'wish') {
+    const statusMap = { pending: '💜 待实现', ready: '🌟 条件已满足！', fulfilled: '🎉 已实现', expired: '⌛ 已过期' };
+    statusIcon = statusMap[item.status] || '';
+    subText = item.progress ? `进度 ${item.progress}` : '';
+    if (item.requirement_desc) subText += ` · ${item.requirement_desc}`;
+  }
+
+  return `
+    <div class="item-row color-${color}">
+      <div class="index">${i + 1}</div>
+      <div class="info">
+        <div class="title">${item.emoji || ''} ${item.title}</div>
+        <div class="sub">${statusIcon} ${subText}</div>
+      </div>
+      <div class="actions">
+        <button class="btn-sm btn-toggle ${item.completed_today||item.status==='completed'?'done':''}" onclick="event.stopPropagation();toggleItem('${type}',${item.id})">${type==='good'?'✓':type==='todo'?'✓':'⋯'}</button>
+        <button class="btn-sm btn-edit" onclick="event.stopPropagation();showEditModal('${type}',${item.id})">✏️</button>
+        <button class="btn-sm btn-delete" onclick="event.stopPropagation();deleteItem('${type}',${item.id})">🗑️</button>
+      </div>
+    </div>
+  `;
+}
+
+// ===== Toggle =====
+async function toggleItem(type, id) {
+  const toggleMap = {
+    good: `/api/habits/good/${id}/toggle`,
+    bad: `/api/habits/bad/${id}/toggle`,
+    todo: `/api/todos/${id}/toggle`,
+  };
+  if (toggleMap[type]) {
+    await API.post(toggleMap[type], {});
+    renderCurrentTab();
+  }
+}
+
+// ===== Delete =====
+async function deleteItem(type, id) {
+  if (!confirm('确认删除？')) return;
+  const delMap = {
+    good: `/api/habits/good/${id}`,
+    bad: `/api/habits/bad/${id}`,
+    todo: `/api/todos/${id}`,
+    wish: `/api/wishes/${id}`,
+  };
+  await API.del(delMap[type]);
+  renderCurrentTab();
+}
+
+// ===== Add Modal =====
+function showAddModal(type) {
+  state.editId = null;
+  showItemModal(type, null);
+}
+
+function showEditModal(type, id) {
+  state.editId = id;
+  const item = state.items.find(i => i.id === id);
+  showItemModal(type, item);
+}
+
+function showItemModal(type, item) {
+  const isEdit = !!item;
+  const fields = getModalFields(type, item);
+
+  let aiSection = '';
+  if (type !== 'bad') {
+    aiSection = `
+      <div class="ai-panel">
+        <div class="ai-toggle" onclick="generateIllustration('${type}')">🤖 AI 生成简笔画</div>
+        <div id="aiResults" class="ai-results" style="display:none"></div>
+      </div>
+    `;
+  }
+
+  openModal(`
+    <h3>${isEdit ? '编辑' : '添加'}${getTypeName(type)}</h3>
+    ${fields}
+    ${aiSection}
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+      ${isEdit ? `<button class="btn-danger" onclick="deleteItem('${type}',${item.id});closeModal()">删除</button>` : ''}
+      <button class="btn-save" onclick="saveItem('${type}')">${isEdit ? '保存' : '添加'}</button>
+    </div>
+  `);
+
+  if (item && item.icon_url) {
+    setTimeout(() => {
+      const preview = document.getElementById('aiResults');
+      if (preview) {
+        preview.style.display = 'grid';
+        preview.innerHTML = `<img src="${item.icon_url}" class="selected" onclick="selectIcon(this,'${item.icon_url}')">`;
+      }
+    }, 100);
+  }
+}
+
+function getTypeName(type) {
+  const map = { good: '好习惯', bad: '坏习惯', todo: '待办事项', wish: '愿望' };
+  return map[type] || '';
+}
+
+function getModalFields(type, item) {
+  const v = (field) => item ? (item[field] || '') : '';
+  
+  let fields = `
+    <label>名称</label>
+    <input id="modalTitle" value="${v('title')}" placeholder="简短描述（≤10字）" />
+    <label>补充说明</label>
+    <textarea id="modalDesc" placeholder="选填">${v('description')}</textarea>
+    <label>Emoji 图标</label>
+    <input id="modalEmoji" value="${v('emoji') || '⭐'}" placeholder="如 🌟 🎯 📚" style="text-align:center;font-size:24px" />
+    <label>排序</label>
+    <input id="modalSort" type="number" value="${v('sort_order') || 0}" placeholder="越小越靠前" />
+  `;
+
+  if (type === 'todo') {
+    fields += `
+      <label>截止时间</label>
+      <input id="modalDeadline" value="${v('deadline_label') || ''}" placeholder="如：饭前、睡前、9:00" />
+    `;
+  }
+
+  if (type === 'wish') {
+    fields += `
+      <label>前置要求说明</label>
+      <input id="modalReqDesc" value="${v('requirement_desc') || ''}" placeholder="如：连续3天完成所有习惯" />
+      <label>有效期至（选填）</label>
+      <input id="modalValid" type="date" value="${v('valid_until') || ''}" />
+    `;
+  }
+
+  return fields;
+}
+
+// ===== Save =====
+async function saveItem(type) {
+  const data = {
+    child_id: state.currentKidId,
+    title: document.getElementById('modalTitle').value,
+    description: document.getElementById('modalDesc').value,
+    emoji: document.getElementById('modalEmoji').value,
+    sort_order: parseInt(document.getElementById('modalSort').value) || 0,
+  };
+
+  if (type === 'todo') {
+    data.deadline_label = document.getElementById('modalDeadline').value;
+  }
+  if (type === 'wish') {
+    data.requirement_desc = document.getElementById('modalReqDesc').value;
+    data.valid_until = document.getElementById('modalValid').value || null;
+  }
+
+  const apiMap = {
+    good: '/api/habits/good',
+    bad: '/api/habits/bad',
+    todo: '/api/todos',
+    wish: '/api/wishes',
+  };
+
+  if (state.editId) {
+    await API.put(`${apiMap[type]}/${state.editId}`, data);
+  } else {
+    await API.post(apiMap[type], data);
+  }
+
+  closeModal();
+  renderCurrentTab();
+}
+
+// ===== AI Illustration =====
+async function generateIllustration(type) {
+  const title = document.getElementById('modalTitle').value || '可爱简笔画';
+  const container = document.getElementById('aiResults');
+  if (!container) return;
+
+  container.style.display = 'grid';
+  container.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#999;padding:20px">🎨 生成中...</div>';
+
+  try {
+    const res = await API.post('/api/illustrations/generate', {
+      content: title,
+      keyword: title,
+      count: 4,
+      style: 'simple doodle'
+    });
+
+    container.innerHTML = res.results.map(r => `
+      <img src="${r.url}" onclick="selectIcon(this,'${r.url}')" alt="简笔画备选">
+    `).join('');
+  } catch(e) {
+    container.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#E53935;padding:20px">❌ 生成失败，请重试</div>';
+  }
+}
+
+function selectIcon(img, url) {
+  document.querySelectorAll('#aiResults img').forEach(el => el.classList.remove('selected'));
+  img.classList.add('selected');
+  // Store selected URL
+  window._selectedIconUrl = url;
+}
+
+// ===== Modal =====
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+// ===== Init =====
+renderDashboard();
+</script>
+</body>
+</html>

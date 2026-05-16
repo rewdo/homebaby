@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宝贝家庭 — 好习惯养成</title>
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif; }
+
+body {
+  background: linear-gradient(135deg, #FFF8E7 0%, #FFF0D6 50%, #FDEBD0 100%);
+  color: #4A3728;
+  padding: 2vh 2vw;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ===== Header ===== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5vh 1vw 1vh;
+  border-bottom: 3px solid #F0DCC0;
+  flex-shrink: 0;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+}
+.header-left .child-name {
+  font-size: 3vh;
+  font-weight: 700;
+  color: #E88D67;
+  background: #FFF5EA;
+  padding: 0.5vh 2vw;
+  border-radius: 100px;
+}
+.header-left .child-points {
+  font-size: 2.5vh;
+  color: #D4A574;
+}
+.header-time {
+  text-align: right;
+}
+.header-time .date { font-size: 3.5vh; font-weight: 700; color: #5D4037; letter-spacing: 0.1em; }
+.header-time .time { font-size: 5vh; font-weight: 900; color: #3E2723; font-variant-numeric: tabular-nums; margin-left: 1vw; }
+
+/* ===== Main Grid ===== */
+.main-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 1.5vh 1.5vw;
+  padding: 1.5vh 0;
+  min-height: 0;
+}
+
+/* ===== Module Card ===== */
+.module {
+  background: rgba(255,255,255,0.85);
+  border-radius: 1.5vw;
+  padding: 1.5vh 1.5vw;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  backdrop-filter: blur(5px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  transition: box-shadow 0.5s;
+  position: relative;
+}
+.module-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+  padding-bottom: 1vh;
+  margin-bottom: 0.8vh;
+  flex-shrink: 0;
+}
+.module-header .icon { font-size: 3.5vh; }
+.module-header .title { font-size: 2.8vh; font-weight: 800; letter-spacing: 0.05em; }
+.module-body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+.module-body::-webkit-scrollbar { width: 4px; }
+.module-body::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+
+/* ===== Item Cards ===== */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+  padding: 0.8vh 0.6vw;
+  border-radius: 1vw;
+  margin-bottom: 0.5vh;
+  transition: all 0.3s;
+  position: relative;
+}
+.item:last-child { margin-bottom: 0; }
+.item .index-badge {
+  width: 3.2vh;
+  height: 3.2vh;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8vh;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+.item .icon-img {
+  width: 4.5vh;
+  height: 4.5vh;
+  border-radius: 0.8vw;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: #f8f8f8;
+}
+.item .title-text { font-size: 2.2vh; font-weight: 600; flex: 1; }
+.item .stat-badge {
+  font-size: 1.6vh;
+  background: rgba(0,0,0,0.06);
+  padding: 0.3vh 0.8vw;
+  border-radius: 100px;
+  flex-shrink: 0;
+}
+.item .deadline { font-size: 1.8vh; color: #999; flex-shrink: 0; }
+
+/* ===== Module Colors ===== */
+.module-good .index-badge { background: #4CAF50; }
+.module-good .title { color: #2E7D32; }
+.module-good .item.completed { background: #E8F5E9; }
+.module-good .item.completed .title-text::after { content: ' ✅'; font-size: 1.8vh; }
+.module-good .stat-badge { color: #388E3C; }
+
+.module-bad .index-badge { background: #E53935; }
+.module-bad .title { color: #C62828; }
+.module-bad { opacity: 0.85; }
+.module-bad .item.conquered { opacity: 0.5; }
+.module-bad .item.conquered .title-text::after { content: ' ✅'; color: #4CAF50; }
+.module-bad .stat-badge { color: #D32F2F; }
+
+.module-todo .index-badge { background: #FF9800; }
+.module-todo .title { color: #E65100; }
+.module-todo .item.completed { background: #FFF3E0; opacity: 0.65; }
+.module-todo .item.completed .title-text { text-decoration: line-through; }
+.module-todo .item.completed .title-text::after { content: ' ✅'; font-size: 1.6vh; text-decoration: none; }
+.module-todo .item.in_progress { background: #FFF8E1; border-left: 4px solid #FF9800; }
+.module-todo .stat-badge { color: #E65100; }
+
+.module-wish .index-badge { background: #9C27B0; }
+.module-wish .title { color: #6A1B9A; }
+.module-wish .wish-header { color: #9C27B0; }
+.module-wish .item.ready { background: #F3E5F5; border: 2px solid #CE93D8; }
+.module-wish .item.fulfilled { opacity: 0.5; }
+.module-wish .item.fulfilled .title-text::after { content: ' ✅'; color: #9C27B0; }
+.module-wish .requirement-text { font-size: 1.6vh; color: #999; }
+.module-wish .item.ready .requirement-text { color: #4CAF50; }
+.module-wish .item.ready .requirement-text::before { content: '✅ '; }
+.module-wish .progress-bar {
+  display: inline-block;
+  height: 1.2vh;
+  width: 4vw;
+  background: #E0E0E0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-left: 0.5vw;
+}
+.module-wish .progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #CE93D8, #AB47BC);
+  border-radius: 10px;
+  transition: width 0.5s;
+}
+
+/* ===== Footer ===== */
+.footer {
+  text-align: center;
+  padding: 0.8vh 0;
+  font-size: 2.2vh;
+  color: #B8956A;
+  flex-shrink: 0;
+  border-top: 2px solid #F0DCC0;
+}
+.footer .motto { font-style: italic; }
+
+/* ===== Celebration Effects ===== */
+@keyframes celebrate-glow {
+  0%, 100% { box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  50% { box-shadow: 0 0 30px rgba(76,175,80,0.4); }
+}
+@keyframes celebrate-glow-orange {
+  0%, 100% { box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  50% { box-shadow: 0 0 30px rgba(255,152,0,0.4); }
+}
+@keyframes celebrate-glow-purple {
+  0%, 100% { box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  50% { box-shadow: 0 0 30px rgba(156,39,176,0.4); }
+}
+.module.celebrate-good { animation: celebrate-glow 2s ease-in-out 2; }
+.module.celebrate-todo { animation: celebrate-glow-orange 2s ease-in-out 2; }
+.module.celebrate-wish { animation: celebrate-glow-purple 2s ease-in-out 2; }
+
+@keyframes firework {
+  0% { transform: scale(0); opacity: 1; }
+  100% { transform: scale(3); opacity: 0; }
+}
+.firework-icon {
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  font-size: 4vh;
+  animation: firework 1.5s ease-out;
+  pointer-events: none;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(30px) rotate(360deg); opacity: 0; }
+}
+
+/* ===== Night Mode ===== */
+body.night-mode {
+  background: linear-gradient(135deg, #2C3E50 0%, #34495E 50%, #2C3E50 100%);
+  color: #ECF0F1;
+}
+body.night-mode .module { background: rgba(0,0,0,0.4); backdrop-filter: blur(5px); }
+body.night-mode .header { border-bottom-color: #5D6D7E; }
+body.night-mode .footer { border-top-color: #5D6D7E; color: #95A5A6; }
+body.night-mode .header-time .date { color: #BDC3C7; }
+body.night-mode .header-time .time { color: #ECF0F1; }
+
+/* ===== Responsive for smaller screens ===== */
+@media (max-width: 1024px) {
+  .main-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .item .title-text { font-size: 2.8vh; }
+  .module { min-height: 30vh; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<div class="header">
+  <div class="header-left">
+    <div class="child-name" id="childName">👧 未未</div>
+    <div class="child-points" id="childPoints">⭐ 0 分</div>
+  </div>
+  <div class="header-time">
+    <span class="date" id="currentDate">--年--月--日 周--</span>
+    <span class="time" id="currentTime">--:--</span>
+  </div>
+</div>
+
+<!-- ===== Main Grid ===== -->
+<div class="main-grid" id="mainGrid"></div>
+
+<!-- ===== Footer ===== -->
+<div class="footer">
+  <div class="motto" id="motto">✨ 加载中...</div>
+</div>
+
+<script>
+// ===== Config =====
+const POLL_INTERVAL = 3000; // 3秒轮询
+const CHILD_ID = 1;
+const API_BASE = '/api';
+
+// ===== DOM References =====
+const $ = id => document.getElementById(id);
+const childName = $('childName');
+const childPoints = $('childPoints');
+const currentDate = $('currentDate');
+const currentTime = $('currentTime');
+const mainGrid = $('mainGrid');
+const motto = $('motto');
+
+// ===== State =====
+let prevCelebrations = { all_habits_done: false, all_todos_done: false, ready_wishes: false };
+
+// ===== Clock =====
+function updateClock() {
+  const now = new Date();
+  const weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
+  const pad = n => String(n).padStart(2, '0');
+  currentDate.textContent = `${now.getFullYear()}年${pad(now.getMonth()+1)}月${pad(now.getDate())}日 ${weekdays[now.getDay()]}`;
+  currentTime.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ===== Module Rendering =====
+function renderGoodHabits(habits) {
+  if (!habits.length) return '<div style="color:#999;font-size:2vh;padding:1vw;">还没有好习惯，去管理端添加 ✨</div>';
+  return habits.map((h, i) => `
+    <div class="item ${h.completed_today ? 'completed' : ''}">
+      <div class="index-badge">${i + 1}</div>
+      <img class="icon-img" src="${h.icon_url || `https://api.dicebear.com/7.x/fun-emoji/svg?seed=habit${h.id}&backgroundColor=transparent`}" alt="${h.title}" onerror="this.src='data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="70" font-size="60">' + (h.emoji || '⭐') + '</text></svg>')}'">
+      <span class="title-text">${h.title}</span>
+      ${h.total_days > 0 ? `<span class="stat-badge">🔥 ${h.total_days}天</span>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderBadHabits(habits) {
+  if (!habits.length) return '<div style="color:#999;font-size:2vh;padding:1vw;">没有坏习惯，继续保持！🎉</div>';
+  return habits.map((h, i) => `
+    <div class="item ${h.is_conquered ? 'conquered' : ''}">
+      <div class="index-badge">${i + 1}</div>
+      <img class="icon-img" src="${h.icon_url || `https://api.dicebear.com/7.x/fun-emoji/svg?seed=bad${h.id}&backgroundColor=transparent`}" alt="${h.title}" onerror="this.src='data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="70" font-size="60">' + (h.emoji || '😢') + '</text></svg>')}'">
+      <span class="title-text">${h.title}</span>
+      ${h.clean_days > 0 ? `<span class="stat-badge">✅ ${h.clean_days}天未出现</span>` : '<span class="stat-badge">⚠️ 今天出现了</span>'}
+    </div>
+  `).join('');
+}
+
+function renderTodos(todos) {
+  if (!todos.length) return '<div style="color:#999;font-size:2vh;padding:1vw;">今天没有待办，放松一下吧 🎈</div>';
+  return todos.map((t, i) => `
+    <div class="item ${t.status === 'completed' ? 'completed' : t.status === 'in_progress' ? 'in_progress' : ''}">
+      <div class="index-badge">${i + 1}</div>
+      <img class="icon-img" src="${t.icon_url || `https://api.dicebear.com/7.x/fun-emoji/svg?seed=todo${t.id}&backgroundColor=transparent`}" alt="${t.title}" onerror="this.src='data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="70" font-size="60">' + (t.emoji || '📋') + '</text></svg>')}'">
+      <span class="title-text">${t.title}</span>
+      ${t.deadline_label ? `<span class="deadline">⏰ ${t.deadline_label}</span>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderWishes(wishes) {
+  if (!wishes.length) return '<div style="color:#999;font-size:2vh;padding:1vw;">还没有愿望，去添加一个吧 🎀</div>';
+  return wishes.map((w, i) => {
+    const statusIcon = w.status === 'ready' ? '🌟' : w.status === 'fulfilled' ? '🎉' : '💜';
+    const progress = w.requirement_total > 0 ? (w.requirement_done / w.requirement_total * 100) : 0;
+    return `
+    <div class="item ${w.status}">
+      <div class="index-badge">${i + 1}</div>
+      <img class="icon-img" src="${w.icon_url || `https://api.dicebear.com/7.x/fun-emoji/svg?seed=wish${w.id}&backgroundColor=transparent`}" alt="${w.title}" onerror="this.src='data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="70" font-size="60">' + (w.emoji || '🎁') + '</text></svg>')}'">
+      <span class="title-text">${statusIcon} ${w.title}</span>
+      <div>
+        <span class="requirement-text">${w.requirement_desc || ''}</span>
+        ${w.requirement_total > 0 ? `<div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div><span style="font-size:1.4vh;color:#999;margin-left:0.3vw;">${w.progress}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===== Full Page Render =====
+function renderPage(data) {
+  // Update header
+  childName.textContent = `👧 ${data.child.name}`;
+  childPoints.textContent = `⭐ ${data.child.points} 分`;
+  motto.textContent = data.motto || '✨ 今天也要加油鸭！';
+
+  // Check celebrations
+  const cel = data.celebrations || {};
+  const modules = [];
+
+  // Good Habits Module
+  modules.push(`
+    <div class="module module-good ${cel.all_habits_done ? 'celebrate-good' : ''}" id="mod-good">
+      <div class="module-header">
+        <span class="icon">🌟</span>
+        <span class="title">好习惯 · 我真棒</span>
+        <span style="margin-left:auto;font-size:1.8vh;color:#999;">${data.good_habits.filter(h=>h.completed_today).length}/${data.good_habits.length}</span>
+      </div>
+      <div class="module-body">${renderGoodHabits(data.good_habits)}</div>
+      ${cel.all_habits_done ? '<div class="firework-icon">🎉</div>' : ''}
+    </div>
+  `);
+
+  // Bad Habits Module
+  modules.push(`
+    <div class="module module-bad">
+      <div class="module-header">
+        <span class="icon">💪</span>
+        <span class="title">我要改 · 坏习惯</span>
+      </div>
+      <div class="module-body">${renderBadHabits(data.bad_habits)}</div>
+    </div>
+  `);
+
+  // Todos Module
+  modules.push(`
+    <div class="module module-todo ${cel.all_todos_done ? 'celebrate-todo' : ''}" id="mod-todo">
+      <div class="module-header">
+        <span class="icon">📋</span>
+        <span class="title">今天要做</span>
+        <span style="margin-left:auto;font-size:1.8vh;color:#999;">${data.todos.filter(t=>t.status==='completed').length}/${data.todos.length}</span>
+      </div>
+      <div class="module-body">${renderTodos(data.todos)}</div>
+      ${cel.all_todos_done ? '<div class="firework-icon">🎉</div>' : ''}
+    </div>
+  `);
+
+  // Wishes Module
+  const readyMsg = cel.ready_wishes ? '<span style="margin-left:auto;font-size:1.8vh;color:#9C27B0;font-weight:700;">🌟 愿望可以实现了！</span>' : '';
+  modules.push(`
+    <div class="module module-wish ${cel.ready_wishes ? 'celebrate-wish' : ''}" id="mod-wish">
+      <div class="module-header">
+        <span class="icon">💜</span>
+        <span class="title">我的愿望</span>
+        ${readyMsg}
+      </div>
+      <div class="module-body">${renderWishes(data.wishes)}</div>
+      ${cel.ready_wishes ? '<div class="firework-icon">🎆</div>' : ''}
+    </div>
+  `);
+
+  mainGrid.innerHTML = modules.join('');
+
+  // Update celebration state
+  prevCelebrations = cel;
+}
+
+// ===== Data Fetching =====
+async function fetchData() {
+  try {
+    const res = await fetch(`${API_BASE}/tv/data?child_id=${CHILD_ID}`);
+    const data = await res.json();
+    renderPage(data);
+  } catch (err) {
+    console.error('Fetch error:', err);
+  }
+}
+
+// Initial load
+fetchData();
+setInterval(fetchData, POLL_INTERVAL);
+
+// ===== Night Mode (auto 21:00-07:00) =====
+function checkNightMode() {
+  const h = new Date().getHours();
+  document.body.classList.toggle('night-mode', h >= 21 || h < 7);
+}
+setInterval(checkNightMode, 60000);
+checkNightMode();
+
+// ===== Request Fullscreen (auto for TV browser) =====
+function tryFullscreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen && !document.fullscreenElement) {
+    el.requestFullscreen().catch(() => {});
+  }
+}
+setTimeout(tryFullscreen, 2000);
+document.addEventListener('click', () => {
+  if (!document.fullscreenElement) tryFullscreen();
+});
+</script>
+</body>
+</html>
