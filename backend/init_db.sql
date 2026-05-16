@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS good_habits (
     title           VARCHAR(50) NOT NULL COMMENT '习惯名称(≤10字)',
     description     VARCHAR(200) DEFAULT NULL COMMENT '补充说明',
     icon_url        VARCHAR(255) DEFAULT NULL COMMENT '简笔画URL',
-    emoji           VARCHAR(10) DEFAULT '⭐' COMMENT '备用emoji',
+    emoji           VARCHAR(10) DEFAULT 'star' COMMENT '备用emoji',
     sort_order      INT DEFAULT 0,
     is_active       TINYINT(1) DEFAULT 1,
     -- 统计字段
@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS bad_habits (
     title           VARCHAR(50) NOT NULL COMMENT '习惯名称(≤10字)',
     description     VARCHAR(200) DEFAULT NULL,
     icon_url        VARCHAR(255) DEFAULT NULL,
-    emoji           VARCHAR(10) DEFAULT '😢',
+    emoji           VARCHAR(10) DEFAULT 'sad',
     sort_order      INT DEFAULT 0,
     is_active       TINYINT(1) DEFAULT 1,
     -- 统计
@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS todos (
     title           VARCHAR(50) NOT NULL COMMENT '任务名(≤12字)',
     description     VARCHAR(200) DEFAULT NULL,
     icon_url        VARCHAR(255) DEFAULT NULL,
-    emoji           VARCHAR(10) DEFAULT '📋',
+    emoji           VARCHAR(10) DEFAULT 'list',
     deadline_label  VARCHAR(50) DEFAULT NULL COMMENT '截止时间文字(如"饭前""睡前")',
     sort_order      INT DEFAULT 0,
     is_active       TINYINT(1) DEFAULT 1,
@@ -100,7 +100,7 @@ CREATE TABLE IF NOT EXISTS wishes (
     title           VARCHAR(50) NOT NULL COMMENT '愿望名(≤10字)',
     description     VARCHAR(200) DEFAULT NULL,
     icon_url        VARCHAR(255) DEFAULT NULL,
-    emoji           VARCHAR(10) DEFAULT '🎁',
+    emoji           VARCHAR(10) DEFAULT 'gift',
     sort_order      INT DEFAULT 0,
     is_active       TINYINT(1) DEFAULT 1,
     -- 状态
@@ -156,7 +156,7 @@ CREATE TABLE IF NOT EXISTS reward_rules (
     points_cost INT NOT NULL COMMENT '所需积分',
     description VARCHAR(200) DEFAULT NULL,
     icon_url    VARCHAR(255) DEFAULT NULL,
-    emoji       VARCHAR(10) DEFAULT '🎁',
+    emoji       VARCHAR(10) DEFAULT 'gift',
     is_active   TINYINT(1) DEFAULT 1,
     sort_order  INT DEFAULT 0,
     created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
